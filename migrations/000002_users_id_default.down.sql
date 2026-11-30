@@ -1,0 +1,2 @@
+ALTER TABLE todoapp.users
+    ALTER COLUMN id DROP DEFAULT;

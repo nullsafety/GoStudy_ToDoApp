@@ -8,7 +8,7 @@ import (
 	"syscall"
 
 	core_logger "github.com/nullsafety/GoStudy_ToDoApp/internal/core/logger"
-	core_postgres_pool "github.com/nullsafety/GoStudy_ToDoApp/internal/core/repository/postgres/pool"
+	core_pgx_pool "github.com/nullsafety/GoStudy_ToDoApp/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/nullsafety/GoStudy_ToDoApp/internal/core/transport/http/middleware"
 	core_http_server "github.com/nullsafety/GoStudy_ToDoApp/internal/core/transport/http/server"
 	users_postgres_repository "github.com/nullsafety/GoStudy_ToDoApp/internal/features/users/repository/postgres"
@@ -32,9 +32,9 @@ func main() {
 	defer logger.Close()
 
 	logger.Debug("initializing postgres connection pool")
-	pool, err := core_postgres_pool.NewConnectionPool(
+	pool, err := core_pgx_pool.NewPool(
 		ctx,
-		core_postgres_pool.NewConfigMust(),
+		core_pgx_pool.NewConfigMust(),
 	)
 
 	if err != nil {

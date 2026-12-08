@@ -1,0 +1,1 @@
+ALTER TABLE todoapp.tasks ALTER COLUMN id DROP DEFAULT;

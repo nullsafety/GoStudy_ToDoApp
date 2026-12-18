@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 
 	core_logger "github.com/nullsafety/GoStudy_ToDoApp/internal/core/logger"
 	core_http_middleware "github.com/nullsafety/GoStudy_ToDoApp/internal/core/transport/http/middleware"
@@ -44,6 +46,11 @@ func (s *HTTPServer) RegisterAPIRouters(routers ...*APIVersionRouter) {
 }
 
 func (s *HTTPServer) Run(ctx context.Context) error {
+	staticDir := filepath.Join(os.Getenv("PROJECT_ROOT"), "public")
+	if info, err := os.Stat(staticDir); err == nil && info.IsDir() {
+		s.mux.Handle("/public/", http.StripPrefix("/public/", http.FileServer(http.Dir(staticDir))))
+	}
+
 	mux := core_http_middleware.ChainMiddleware(s.mux, s.middleware...)
 
 	server := &http.Server{

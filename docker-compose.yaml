@@ -1,8 +1,8 @@
 services:
   todoapp:
     build:
-      context: ${PROJECT_ROOT}
-      dockerfile: ${PROJECT_ROOT}/cmd/todoapp/Dockerfile
+      context: .
+      dockerfile: cmd/todoapp/Dockerfile
     container_name: todoapp
     environment:
       - HTTP_ADDR=:5050
@@ -17,7 +17,7 @@ services:
       - LOGGER_LEVEL=${LOGGER_LEVEL}
       - TIME_ZONE=${TIME_ZONE}
     volumes:
-      - ${PROJECT_ROOT}/out/logs:/app/out/logs
+      - ./out/logs:/app/out/logs
     ports:
       - "5050:5050"
     restart: always
@@ -39,18 +39,14 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=${POSTGRES_DB}
     volumes:
-      - ${PROJECT_ROOT}/out/pgdata:/var/lib/postgresql
+      - ./out/pgdata:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     restart: always
   todoapp-postgres-migrate:
     image: migrate/migrate:v4.20.1
     volumes:
-      - ${PROJECT_ROOT}/migrations:/migrations
+      - ./migrations:/migrations
     depends_on:
       todoapp-postgres:
         condition: service_healthy
-  port-forwarder:
-    image: alpine/socat:1.8.0.3
-    container_name: todoapp-env-port-forwarder
-    command: tcp-listen:5432,fork,reuseaddr tcp-connect:todoapp-postgres:5432
-    ports:
-      - "127.0.0.1:${POSTGRES_PORT}:5432"

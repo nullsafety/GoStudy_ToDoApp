@@ -7,23 +7,17 @@ env-up:        ## Запустить окружение
 	@docker compose up -d todoapp-postgres
 
 env-down:      ## Остановить окружение
-	@docker compose down todoapp-postgres port-forwarder
+	@docker compose stop todoapp-postgres
 
 env-cleanup:   ## Удалить данные окружения (volume)
 	@read -p "Очистить volume? Опасность утери данных. [y/N]: " ans; \
 	if [ "$$ans" = "y" ]; then \
-		docker compose down todoapp-postgres port-forwarder && \
+		docker compose rm -sf todoapp-postgres && \
 		rm -rf ${PROJECT_ROOT}/out/pgdata; \
 		echo "Файлы окружения очищены"; \
 	else \
 		echo "Очистка окружения отменена"; \
 	fi
-
-env-port-forward: ## Открыть порт к базе
-	@docker compose up -d port-forwarder
-
-env-port-close:   ## Закрыть порт
-	@docker compose down port-forwarder
 
 migrate-create:   ## Создать новую версию схемы
 	@test -n "$(seq)" || (echo "seq обязателен: make migrate-create seq=name"; exit 1)
@@ -61,7 +55,7 @@ todoapp-deploy:
 	@docker compose up -d --build todoapp
 
 todoapp-undeploy:
-	@docker compose down todoapp
+	@docker compose stop todoapp
 
 ps:
 	@docker compose ps
